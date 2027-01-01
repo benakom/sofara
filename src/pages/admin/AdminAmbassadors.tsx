@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { stageByKey } from "@/lib/dashboard-data";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Search, Download, Users, ChevronLeft, ChevronRight, MoreHorizontal, Eye, Shield, ShieldOff, Trash2, UserPlus, Loader2, Check, X, Mail, MessageCircle } from "lucide-react";
+import { Search, Download, Users, ChevronLeft, ChevronRight, KeyRound, MoreHorizontal, Eye, Shield, ShieldOff, Trash2, UserPlus, Loader2, Check, X, Mail, MessageCircle } from "lucide-react";
+import PasswordResetDialog from "@/components/admin/PasswordResetDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
@@ -100,6 +101,8 @@ const AdminAmbassadors = () => {
     rejected: ambassadors.filter((a) => a.status === "rejected").length,
     suspended: ambassadors.filter((a) => a.status === "suspended").length,
   };
+
+  const [resetTarget, setResetTarget] = useState<Row | null>(null);
 
   const callAdminFunction = async (name: string, body: Record<string, unknown>) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -243,6 +246,7 @@ const AdminAmbassadors = () => {
                       {a.status === "rejected" && <DropdownMenuItem onClick={() => doValidate(a)}><Check className="w-3.5 h-3.5 mr-2" /> Validate anyway</DropdownMenuItem>}
                       {(a.status === "approved" || a.status === "pro_pending") && <DropdownMenuItem onClick={() => doSuspend(a)}><ShieldOff className="w-3.5 h-3.5 mr-2" /> Suspend</DropdownMenuItem>}
                       {a.status === "suspended" && <DropdownMenuItem onClick={() => doReactivate(a)}><Shield className="w-3.5 h-3.5 mr-2" /> Reactivate</DropdownMenuItem>}
+                      <DropdownMenuItem onClick={() => setResetTarget(a)}><KeyRound className="w-3.5 h-3.5 mr-2" /> Reset password</DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleDelete(a)} className="text-[#EF4444]"><Trash2 className="w-3.5 h-3.5 mr-2" /> Delete permanently</DropdownMenuItem>
                     </DropdownMenuContent></DropdownMenu>
                   </div>
@@ -256,6 +260,8 @@ const AdminAmbassadors = () => {
       </div>
 
       {selected.size > 0 && <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[hsl(var(--dash-accent))] text-black px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-4 z-50"><span className="text-sm font-medium">{selected.size} selected</span><button onClick={bulkValidate} disabled={acting !== null} className="text-xs font-semibold bg-black text-white px-3 py-1.5 rounded-lg disabled:opacity-60">Validate pending</button><button onClick={() => setSelected(new Set())} className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-black/20">Clear</button></div>}
+
+      <PasswordResetDialog ambassador={resetTarget} onClose={() => setResetTarget(null)} />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md">

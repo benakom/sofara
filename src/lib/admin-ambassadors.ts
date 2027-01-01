@@ -61,5 +61,25 @@ export async function reactivateAmbassador(id: string) {
   await setStatus(id, "approved");
 }
 
+async function requestPasswordReset(id: string, mode: "email" | "link"): Promise<{ email: string; link?: string }> {
+  const { data, error } = await supabase.functions.invoke("admin-reset-password", { body: { user_id: id, mode } });
+  if (error) {
+    const response = (error as { context?: unknown }).context;
+    const detail = response instanceof Response ? await response.json().catch(() => null) : null;
+    throw new Error(detail?.error || error.message);
+  }
+  return data;
+}
+
+/** Send the standard reset email to the ambassador's sign-in address. */
+export const sendPasswordReset = (id: string) => requestPasswordReset(id, "email");
+
+/** One-time reset link for the super admin to pass on when the email does not arrive. */
+export async function createPasswordResetLink(id: string): Promise<{ email: string; link: string }> {
+  const { email, link } = await requestPasswordReset(id, "link");
+  if (!link) throw new Error("No link was returned");
+  return { email, link };
+}
+
 export const fmtDate = (iso: string | null | undefined, withTime = false) =>
   iso ? new Date(iso).toLocaleString("en-GB", withTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }) : "—";

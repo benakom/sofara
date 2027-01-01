@@ -1,4 +1,5 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
+import "./lib/recovery-link";
 import App from "./App.tsx";
 import "./index.css";
 

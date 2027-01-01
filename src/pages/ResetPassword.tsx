@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { initialRecoveryLink } from "@/lib/recovery-link";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Loader2, Eye, EyeOff } from "lucide-react";
@@ -16,18 +17,22 @@ const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes("type=recovery")) {
-      setReady(true);
-    }
-  }, []);
+  // A token link is exchanged only once; after that the session it opened is enough to retry.
+  const [verified, setVerified] = useState(initialRecoveryLink.kind !== "token");
+  const ready = initialRecoveryLink.kind !== "none";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    if (!verified && initialRecoveryLink.kind === "token") {
+      const { error: linkError } = await supabase.auth.verifyOtp({ token_hash: initialRecoveryLink.tokenHash, type: "recovery" });
+      if (linkError) {
+        setLoading(false);
+        toast({ variant: "destructive", title: "Error", description: lang === "ar" ? "Lien invalide ou expiré." : "Invalid or expired link." });
+        return;
+      }
+      setVerified(true);
+    }
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
