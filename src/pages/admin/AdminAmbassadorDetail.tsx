@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { stageByKey, stageLabel } from "@/lib/dashboard-data";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Save, ShieldOff, Shield, Copy, Check, X, Loader2, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, Save, ShieldOff, Shield, Copy, Check, X, Loader2, Mail, MessageCircle, KeyRound } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import PasswordResetDialog from "@/components/admin/PasswordResetDialog";
 import { STATUS_META, occupationLabel, fmtDate, validateAmbassador, rejectAmbassador, suspendAmbassador, reactivateAmbassador } from "@/lib/admin-ambassadors";
 
 const AdminAmbassadorDetail = () => {
@@ -18,6 +19,7 @@ const AdminAmbassadorDetail = () => {
   const [referrals, setReferrals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -78,6 +80,7 @@ const AdminAmbassadorDetail = () => {
           {profile.status === "rejected" && <button onClick={doValidate} disabled={acting !== null} className="flex items-center gap-2 px-4 py-2 bg-[#22C55E] text-white rounded-lg text-xs font-bold disabled:opacity-60"><Check className="w-3.5 h-3.5" /> Validate anyway</button>}
           {isActive && <button onClick={doSuspend} disabled={acting !== null} className="flex items-center gap-2 px-3 py-2 border border-[#EF4444]/30 text-[#EF4444] rounded-lg text-xs font-medium hover:bg-[#EF4444]/5 disabled:opacity-60"><ShieldOff className="w-3.5 h-3.5" /> Suspend</button>}
           {profile.status === "suspended" && <button onClick={doReactivate} disabled={acting !== null} className="flex items-center gap-2 px-3 py-2 bg-[#22C55E] text-white rounded-lg text-xs font-bold disabled:opacity-60"><Shield className="w-3.5 h-3.5" /> Reactivate</button>}
+          <button onClick={() => setResetOpen(true)} className="flex items-center gap-2 px-3 py-2 border border-[hsl(var(--dash-border))] text-[hsl(var(--dash-fg))] rounded-lg text-xs font-medium hover:bg-[hsl(var(--dash-muted)/.5)]"><KeyRound className="w-3.5 h-3.5" /> Reset password</button>
           <button onClick={handleSave} className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--dash-accent))] text-black rounded-lg text-xs font-bold hover:brightness-95"><Save className="w-3.5 h-3.5" /> Save</button>
         </div>
       </div>
@@ -146,6 +149,7 @@ const AdminAmbassadorDetail = () => {
           </div>
         </div>
       </div>
+      <PasswordResetDialog ambassador={resetOpen ? { id: id!, full_name: profile.full_name, email: profile.email } : null} onClose={() => setResetOpen(false)} />
     </div>
   );
 };
