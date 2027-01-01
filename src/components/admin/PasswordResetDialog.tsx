@@ -46,7 +46,7 @@ const PasswordResetDialog = ({ ambassador, onClose }: Props) => {
           <button onClick={createLink} disabled={busy !== null} className={`${btn} border border-[hsl(var(--dash-border))] text-[hsl(var(--dash-fg))]`}>{busy === "link" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Link2 className="w-3.5 h-3.5" />} Create a reset link</button>
           {link && (
             <div className="flex items-center gap-2">
-              <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Reset link" className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[hsl(var(--dash-border))] text-xs text-[hsl(var(--dash-fg))]" />
+              <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Reset link" className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-input bg-background text-xs text-foreground" />
               <button onClick={copy} aria-label="Copy reset link" className="h-9 px-3 rounded-lg border border-[hsl(var(--dash-border))] text-[hsl(var(--dash-fg))]"><Copy className="w-3.5 h-3.5" /></button>
             </div>
           )}
